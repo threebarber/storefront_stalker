@@ -29,7 +29,7 @@ export const CONCURRENT_REQUESTS = 4;
 export const BATCH_SIZE = 500;
 
 // Time constants (in milliseconds)
-export const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+export const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
 
 export default {
   KEEPA_API_KEY,
@@ -39,5 +39,5 @@ export default {
   BLACKLISTED_TYPES,
   CONCURRENT_REQUESTS,
   BATCH_SIZE,
-  THIRTY_DAYS_MS
+  SIXTY_DAYS_MS
 };

@@ -1,6 +1,6 @@
 // In src/services/firestore.js
 import { Firestore } from '@google-cloud/firestore';
-import { BATCH_SIZE, THIRTY_DAYS_MS } from '../config/constants.js';
+import { BATCH_SIZE, SIXTY_DAYS_MS } from '../config/constants.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -99,11 +99,11 @@ export async function getNewAsinsAndUpdateLastSeen(asinList, storefrontId) {
 
   // Handle stale ASINs
   console.log('Checking for stale ASINs...');
-  const thirtyDaysAgo = currentTime - THIRTY_DAYS_MS;
-  console.log(`Searching for ASINs not seen since: ${new Date(thirtyDaysAgo).toISOString()}`);
+  const sixtyDaysAgo = currentTime - SIXTY_DAYS_MS;
+  console.log(`Searching for ASINs not seen since: ${new Date(sixtyDaysAgo).toISOString()}`);
   
   const staleSnapshot = await asinsRef
-    .where('lastSeen', '<', thirtyDaysAgo)
+    .where('lastSeen', '<', sixtyDaysAgo)
     .get();
 
   staleSnapshot.forEach(doc => {
