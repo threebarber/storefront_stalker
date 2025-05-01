@@ -71,6 +71,22 @@ export async function fetchAsinData(asin, retries = 1) {
     const formattedPrice = currentPrice && currentPrice !== -1 ? (currentPrice * 0.01).toFixed(2) : null;
 
     console.log(`Successfully retrieved data for ASIN ${asin}: "${product.title}" (${product.productGroup}) - Price: ${formattedPrice || 'N/A'}`);
+    
+    // Get the main category sales rank (index 0)
+    const mainCategoryRank = product.stats?.avg90?.[0] || -1;
+    
+    // If main category rank is not available, find the highest available category rank
+    let highestCategoryRank = -1;
+    if (mainCategoryRank === -1 && product.stats?.avg90) {
+      // Start from index 3 as that's where category ranks begin
+      for (let i = 3; i < product.stats.avg90.length; i++) {
+        const rank = product.stats.avg90[i];
+        if (rank > 0 && (highestCategoryRank === -1 || rank > highestCategoryRank)) {
+          highestCategoryRank = rank;
+        }
+      }
+    }
+
     return {
       title: product.title,
       productGroup: product.productGroup,
@@ -78,7 +94,7 @@ export async function fetchAsinData(asin, retries = 1) {
       type: product.type,
       brand: product.brand,
       monthlySold: product.monthlySold || 0,
-      salesRank90: product.stats?.avg90?.[0] || -1  // 90-day average sales rank
+      salesRank90: mainCategoryRank !== -1 ? mainCategoryRank : highestCategoryRank
     };
 
   } catch (error) {
