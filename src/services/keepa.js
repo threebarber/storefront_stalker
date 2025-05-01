@@ -38,7 +38,7 @@ export async function fetchStorefrontASINs(storefrontId) {
  */
 export async function fetchAsinData(asin, retries = 1) {
   console.log(`Starting data fetch for ASIN: ${asin}`);
-  const apiURL = `https://api.keepa.com/product?key=${KEEPA_API_KEY}&domain=1&asin=${asin}&stats=30&buybox=1`;
+  const apiURL = `https://api.keepa.com/product?key=${KEEPA_API_KEY}&domain=1&asin=${asin}&stats=30&buybox=1&offers=75`;
 
   try {
     console.log(`Making Keepa API request for ASIN: ${asin}`);
@@ -70,23 +70,13 @@ export async function fetchAsinData(asin, retries = 1) {
     // Convert price from Keepa format (multiply by 0.01) if it exists
     const formattedPrice = currentPrice && currentPrice !== -1 ? (currentPrice * 0.01).toFixed(2) : null;
 
-    console.log(`Successfully retrieved data for ASIN ${asin}: "${product.title}" (${product.productGroup}) - Price: ${formattedPrice || 'N/A'}`);
-    
-    // Get the main category sales rank (index 0)
+    // Get main category sales rank (index 0)
     const mainCategoryRank = product.stats?.avg90?.[0] || -1;
-    
-    // If main category rank is not available, find the highest available category rank
-    let highestCategoryRank = -1;
-    if (mainCategoryRank === -1 && product.stats?.avg90) {
-      // Start from index 3 as that's where category ranks begin
-      for (let i = 3; i < product.stats.avg90.length; i++) {
-        const rank = product.stats.avg90[i];
-        if (rank > 0 && (highestCategoryRank === -1 || rank > highestCategoryRank)) {
-          highestCategoryRank = rank;
-        }
-      }
-    }
 
+    // Check if product is new (listed within last 90 days)
+    const isNew = product.listedSince && (Date.now() - product.listedSince) < (90 * 24 * 60 * 60 * 1000);
+
+    console.log(`Successfully retrieved data for ASIN ${asin}: "${product.title}" (${product.productGroup}) - Price: ${formattedPrice || 'N/A'}`);
     return {
       title: product.title,
       productGroup: product.productGroup,
@@ -94,7 +84,9 @@ export async function fetchAsinData(asin, retries = 1) {
       type: product.type,
       brand: product.brand,
       monthlySold: product.monthlySold || 0,
-      salesRank90: mainCategoryRank !== -1 ? mainCategoryRank : highestCategoryRank
+      salesRank90: mainCategoryRank > 0 ? mainCategoryRank : null,
+      isNew: isNew,
+      offers: product.offers || []
     };
 
   } catch (error) {

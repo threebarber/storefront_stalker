@@ -68,26 +68,33 @@ export async function sendToDiscord(asins, storefrontId, asinData) {
       // Calculate a reasonable price range based on the product's price
       const price = productInfo.price ? parseFloat(productInfo.price) : 0;
       const keepaChartUrl = generateKeepaChartUrl(asin, price);
-      
+
+      // Check if this is an FBM listing
+      const isFBM = productInfo.offers.some(offer => 
+        offer.sellerId === storefrontId && !offer.isFBA
+      );
+
       // Create a single embed for this ASIN
       const embed = {
-        title: productInfo.title,
+        title: productInfo.title + (productInfo.isNew ? ' 🆕' : ''),
         color: 0x00FF00, // Uniform green color for all embeds
         image: {
           url: keepaChartUrl
         },
         fields: [
-          // Price and links section
+          // Links first
+          {
+            name: "Links",
+            value: `[Keepa](https://keepa.com/#!product/1-${asin}) | [SellerAMP](https://sas.selleramp.com/sas/lookup?search_term=${asin})`,
+            inline: true
+          },
+          // Price
           {
             name: "Price",
             value: productInfo.price ? `$${productInfo.price}` : 'N/A',
             inline: true
           },
-          {
-            name: "Brand",
-            value: productInfo.brand || 'N/A',
-            inline: true
-          },
+          // Monthly Sales
           {
             name: "Monthly Sales",
             value: productInfo.monthlySold >= 300 ? `🟢 ${productInfo.monthlySold}+` :
@@ -95,37 +102,50 @@ export async function sendToDiscord(asins, storefrontId, asinData) {
                    productInfo.monthlySold >= 50 ? `🟠 ${productInfo.monthlySold}+` :
                    `🔴 ${productInfo.monthlySold}`,
             inline: true
-          },
-          {
-            name: "90-Day Sales Rank",
-            value: productInfo.salesRank90 > 0 ? 
-                   (productInfo.salesRank90 <= 100000 ? `🟢 ${productInfo.salesRank90.toLocaleString()}` :
-                    productInfo.salesRank90 <= 150000 ? `🟡 ${productInfo.salesRank90.toLocaleString()}` :
-                    productInfo.salesRank90 <= 200000 ? `🟠 ${productInfo.salesRank90.toLocaleString()}` :
-                    `🔴 ${productInfo.salesRank90.toLocaleString()}`) :
-                   'N/A',
-            inline: true
-          },
-          {
-            name: "Links",
-            value: `[Keepa](https://keepa.com/#!product/1-${asin}) | [SellerAMP](https://sas.selleramp.com/sas/lookup?search_term=${asin})`,
-            inline: true
-          },
-          // ASIN and storefront info at bottom
-          {
-            name: "ASIN",
-            value: asin,
-            inline: true
-          },
-          {
-            name: "Storefront",
-            value: storefrontId,
-            inline: true
           }
-        ],
-        timestamp: new Date().toISOString()
+        ]
       };
-      
+
+      // Only add sales rank field if available
+      if (productInfo.salesRank90) {
+        embed.fields.push({
+          name: "90-Day Sales Rank",
+          value: productInfo.salesRank90 <= 100000 ? `🟢 ${productInfo.salesRank90.toLocaleString()}` :
+                 productInfo.salesRank90 <= 150000 ? `🟡 ${productInfo.salesRank90.toLocaleString()}` :
+                 productInfo.salesRank90 <= 200000 ? `🟠 ${productInfo.salesRank90.toLocaleString()}` :
+                 `🔴 ${productInfo.salesRank90.toLocaleString()}`,
+          inline: true
+        });
+      }
+
+      // Only add FBM indicator if it's FBM
+      if (isFBM) {
+        embed.fields.push({
+          name: "Fulfillment",
+          value: '📬 FBM',
+          inline: true
+        });
+      }
+
+      // Add storefront field
+      embed.fields.push({
+        name: "Storefront",
+        value: storefrontId,
+        inline: true
+      });
+
+      // Add brand and ASIN fields at the end
+      embed.fields.push({
+        name: "Brand",
+        value: productInfo.brand || 'N/A',
+        inline: true
+      });
+      embed.fields.push({
+        name: "ASIN",
+        value: asin,
+        inline: true
+      });
+
       // Try to send with retry logic
       await sendWithRetry({ embeds: [embed] });
       
