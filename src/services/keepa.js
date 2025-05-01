@@ -77,7 +77,8 @@ export async function fetchAsinData(asin, retries = 1) {
       price: formattedPrice,
       type: product.type,
       brand: product.brand,
-      monthlySold: product.monthlySold || 0
+      monthlySold: product.monthlySold || 0,
+      salesRank90: product.stats?.avg90?.[0] || -1  // 90-day average sales rank
     };
 
   } catch (error) {

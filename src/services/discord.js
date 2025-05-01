@@ -72,10 +72,7 @@ export async function sendToDiscord(asins, storefrontId, asinData) {
       // Create a single embed for this ASIN
       const embed = {
         title: productInfo.title,
-        color: productInfo.monthlySold >= 300 ? 0x00FF00 : // Green for 300+
-              productInfo.monthlySold >= 100 ? 0xFFA500 : // Orange for 100-299
-              productInfo.monthlySold >= 50 ? 0xFFFF00 :  // Yellow for 50-99
-              0xFF0000, // Red for <50
+        color: 0x00FF00, // Uniform green color for all embeds
         image: {
           url: keepaChartUrl
         },
@@ -93,10 +90,20 @@ export async function sendToDiscord(asins, storefrontId, asinData) {
           },
           {
             name: "Monthly Sales",
-            value: productInfo.monthlySold >= 300 ? `🔥 ${productInfo.monthlySold}+` :
-                   productInfo.monthlySold >= 100 ? `⭐ ${productInfo.monthlySold}+` :
-                   productInfo.monthlySold >= 50 ? `✨ ${productInfo.monthlySold}+` :
-                   `${productInfo.monthlySold}`,
+            value: productInfo.monthlySold >= 300 ? `🟢 ${productInfo.monthlySold}+` :
+                   productInfo.monthlySold >= 100 ? `🟡 ${productInfo.monthlySold}+` :
+                   productInfo.monthlySold >= 50 ? `🟠 ${productInfo.monthlySold}+` :
+                   `🔴 ${productInfo.monthlySold}`,
+            inline: true
+          },
+          {
+            name: "90-Day Sales Rank",
+            value: productInfo.salesRank90 > 0 ? 
+                   (productInfo.salesRank90 <= 100000 ? `🟢 ${productInfo.salesRank90.toLocaleString()}` :
+                    productInfo.salesRank90 <= 150000 ? `🟡 ${productInfo.salesRank90.toLocaleString()}` :
+                    productInfo.salesRank90 <= 200000 ? `🟠 ${productInfo.salesRank90.toLocaleString()}` :
+                    `🔴 ${productInfo.salesRank90.toLocaleString()}`) :
+                   'N/A',
             inline: true
           },
           {
