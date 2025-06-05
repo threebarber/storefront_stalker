@@ -74,6 +74,20 @@ export async function sendToDiscord(asins, storefrontId, asinData) {
         offer.sellerId === storefrontId && !offer.isFBA
       );
 
+      // Check for replenishment pattern
+      const hasReplenishment = productInfo.offers.some(offer => 
+        offer.stockAnalysis?.hasReplenishmentPattern
+      );
+
+      // Get highest confidence level from all offers
+      const highestConfidence = productInfo.offers.reduce((highest, offer) => {
+        if (!offer.stockAnalysis?.hasReplenishmentPattern) return highest;
+        const currentLevel = offer.stockAnalysis.confidenceLevel;
+        if (currentLevel === 'high') return 'high';
+        if (currentLevel === 'medium' && highest !== 'high') return 'medium';
+        return highest;
+      }, 'low');
+
       // Create a single embed for this ASIN
       const embed = {
         title: productInfo.title + (productInfo.isNew ? ' 🆕' : ''),
@@ -123,6 +137,16 @@ export async function sendToDiscord(asins, storefrontId, asinData) {
         embed.fields.push({
           name: "Fulfillment",
           value: '📬 FBM',
+          inline: true
+        });
+      }
+
+      // Add replenishment pattern if detected
+      if (hasReplenishment) {
+        const confidenceEmoji = highestConfidence === 'high' ? '🟢' : '🟡';
+        embed.fields.push({
+          name: "Replenishment Pattern",
+          value: `${confidenceEmoji} Detected`,
           inline: true
         });
       }
