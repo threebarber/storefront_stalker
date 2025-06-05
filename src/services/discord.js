@@ -141,9 +141,9 @@ export async function sendToDiscord(asins, storefrontId, asinData) {
 
       // Add replenishment pattern if detected
       if (hasReplenishment) {
-        const confidenceEmoji = confidenceLevel === 'high' ? '🟢' : '🟡';
+        const confidenceEmoji = confidenceLevel === 'high' ? '🟩' : '🟨';
         embed.fields.push({
-          name: "Replenishment Pattern",
+          name: "♻️ Replen",
           value: `${confidenceEmoji} Detected`,
           inline: true
         });
