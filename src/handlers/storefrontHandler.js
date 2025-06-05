@@ -30,7 +30,9 @@ export async function processStorefronts(maxStorefronts = 7) {
         const { filteredAsins, asinData } = await processAsinBatch(newAsins, storefront.id);
         
         if (filteredAsins.length > 0) {
-          await sendToDiscord(filteredAsins, storefront.id, asinData);
+          // Check if this is an A2A storefront
+          const isA2A = storefront.isA2A || false;
+          await sendToDiscord(filteredAsins, storefront.id, asinData, isA2A);
         }
       }
  

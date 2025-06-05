@@ -2,19 +2,20 @@
  * Service for sending notifications to Discord
  */
 import fetch from 'node-fetch';
-import { DISCORD_WEBHOOK_URL } from '../config/constants.js';
+import { DISCORD_WEBHOOK_URL, A2A_DISCORD_WEBHOOK_URL } from '../config/constants.js';
 import { generateKeepaChartUrl } from './keepa.js';
 
 /**
  * Helper function to send Discord webhook messages with retry logic
  * @param {Object} payload - The webhook payload to send
+ * @param {string} webhookUrl - The webhook URL to use
  * @param {number} attempts - Maximum number of retry attempts
  * @returns {Promise<void>}
  */
-export async function sendWithRetry(payload, attempts = 5) {
+export async function sendWithRetry(payload, webhookUrl, attempts = 5) {
   for (let attempt = 0; attempt < attempts; attempt++) {
     try {
-      const response = await fetch(DISCORD_WEBHOOK_URL, {
+      const response = await fetch(webhookUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -57,8 +58,13 @@ export async function sendWithRetry(payload, attempts = 5) {
  * @param {Array} asins - List of ASINs to send.
  * @param {string} storefrontId - The storefront ID associated with the ASINs.
  * @param {Object} asinData - Object containing ASIN details including names and prices.
+ * @param {boolean} isA2A - Whether this is an A2A storefront
  */
-export async function sendToDiscord(asins, storefrontId, asinData) {
+export async function sendToDiscord(asins, storefrontId, asinData, isA2A = false) {
+  // Select webhook URL based on A2A flag
+  const webhookUrl = isA2A ? A2A_DISCORD_WEBHOOK_URL : DISCORD_WEBHOOK_URL;
+  console.log(`Using ${isA2A ? 'A2A' : 'standard'} webhook for storefront ${storefrontId}`);
+
   // Process each ASIN individually with proper rate limit handling
   for (const asin of asins) {
     try {
@@ -89,7 +95,7 @@ export async function sendToDiscord(asins, storefrontId, asinData) {
       // Create a single embed for this ASIN
       const embed = {
         title: productInfo.title + (productInfo.isNew ? ' 🆕' : ''),
-        color: 0x00FF00, // Uniform green color for all embeds
+        color: isA2A ? 0x3498db : 0x00FF00, // Blue for A2A, green for regular
         image: {
           url: keepaChartUrl
         },
@@ -149,10 +155,10 @@ export async function sendToDiscord(asins, storefrontId, asinData) {
         });
       }
 
-      // Add storefront field
+      // Add storefront field with A2A indicator if applicable
       embed.fields.push({
         name: "Storefront",
-        value: storefrontId,
+        value: isA2A ? `${storefrontId} 🔄` : storefrontId,
         inline: true
       });
 
@@ -169,7 +175,7 @@ export async function sendToDiscord(asins, storefrontId, asinData) {
       });
 
       // Try to send with retry logic
-      await sendWithRetry({ embeds: [embed] });
+      await sendWithRetry({ embeds: [embed] }, webhookUrl);
       
       // Add delay between messages to avoid rate limits
       await new Promise(resolve => setTimeout(resolve, 2000));

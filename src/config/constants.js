@@ -5,8 +5,9 @@
 // API Keys
 export const KEEPA_API_KEY = 'YOUR_KEEPA_API_KEY';
 
-// Discord Webhook
+// Discord Webhooks
 export const DISCORD_WEBHOOK_URL = 'YOUR_DISCORD_WEBHOOK_URL';
+export const A2A_DISCORD_WEBHOOK_URL = 'YOUR_DISCORD_WEBHOOK_URL'; // TODO: Replace with actual A2A webhook URL
 
 // Blacklist configurations
 export const BLACKLISTED_BRANDS = [
@@ -34,6 +35,7 @@ export const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
 export default {
   KEEPA_API_KEY,
   DISCORD_WEBHOOK_URL,
+  A2A_DISCORD_WEBHOOK_URL,
   BLACKLISTED_BRANDS,
   BLACKLISTED_GROUPS,
   BLACKLISTED_TYPES,
