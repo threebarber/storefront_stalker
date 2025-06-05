@@ -69,24 +69,22 @@ export async function sendToDiscord(asins, storefrontId, asinData) {
       const price = productInfo.price ? parseFloat(productInfo.price) : 0;
       const keepaChartUrl = generateKeepaChartUrl(asin, price);
 
+      // Find the storefront's offer
+      const storefrontOffer = productInfo.offers.find(offer => 
+        offer.sellerId === storefrontId
+      );
+
       // Check if this is an FBM listing
-      const isFBM = productInfo.offers.some(offer => 
-        offer.sellerId === storefrontId && !offer.isFBA
-      );
+      const isFBM = storefrontOffer && !storefrontOffer.isFBA;
 
-      // Check for replenishment pattern
-      const hasReplenishment = productInfo.offers.some(offer => 
-        offer.stockAnalysis?.hasReplenishmentPattern
-      );
+      // Check for replenishment pattern only in storefront's offer
+      const hasReplenishment = storefrontOffer?.stockCSV && 
+        storefrontOffer.stockAnalysis?.hasReplenishmentPattern;
 
-      // Get highest confidence level from all offers
-      const highestConfidence = productInfo.offers.reduce((highest, offer) => {
-        if (!offer.stockAnalysis?.hasReplenishmentPattern) return highest;
-        const currentLevel = offer.stockAnalysis.confidenceLevel;
-        if (currentLevel === 'high') return 'high';
-        if (currentLevel === 'medium' && highest !== 'high') return 'medium';
-        return highest;
-      }, 'low');
+      // Get confidence level from storefront's offer
+      const confidenceLevel = hasReplenishment ? 
+        storefrontOffer.stockAnalysis.confidenceLevel : 
+        'low';
 
       // Create a single embed for this ASIN
       const embed = {
@@ -143,7 +141,7 @@ export async function sendToDiscord(asins, storefrontId, asinData) {
 
       // Add replenishment pattern if detected
       if (hasReplenishment) {
-        const confidenceEmoji = highestConfidence === 'high' ? '🟢' : '🟡';
+        const confidenceEmoji = confidenceLevel === 'high' ? '🟢' : '🟡';
         embed.fields.push({
           name: "Replenishment Pattern",
           value: `${confidenceEmoji} Detected`,
