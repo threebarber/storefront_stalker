@@ -15,7 +15,7 @@ import fetch from 'node-fetch';
 export async function logToGoogleSheets(storefrontId, asin, name, price, retries = 3) {
   console.log(`Attempting to log ASIN ${asin} to Google Sheets for storefront ${storefrontId}`);
   try {
-    const response = await fetch('YOUR_SHEETS_LOGGER_URL', {
+    const response = await fetch(process.env.SHEETS_LOGGER_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

@@ -22,7 +22,7 @@ const runCommand = (command) => {
 
   const projectId = process.env.GCP_PROJECT_ID || 'storefront-stalker';
   const region = 'us-central1'; // Change as needed
-  const keepaApiKey = process.env.KEEPA_API_KEY || 'YOUR_KEEPA_API_KEY';
+  const keepaApiKey = process.env.KEEPA_API_KEY;
 
   // 1. Ensure the build directory exists
   if (!fs.existsSync('build')) {

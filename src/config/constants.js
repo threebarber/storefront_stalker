@@ -3,11 +3,11 @@
  */
 
 // API Keys
-export const KEEPA_API_KEY = 'YOUR_KEEPA_API_KEY';
+export const KEEPA_API_KEY = process.env.KEEPA_API_KEY;
 
 // Discord Webhooks
-export const DISCORD_WEBHOOK_URL = 'YOUR_DISCORD_WEBHOOK_URL';
-export const A2A_DISCORD_WEBHOOK_URL = 'YOUR_DISCORD_WEBHOOK_URL'; // TODO: Replace with actual A2A webhook URL
+export const DISCORD_WEBHOOK_URL = process.env.DISCORD_WEBHOOK_URL;
+export const A2A_DISCORD_WEBHOOK_URL = process.env.A2A_DISCORD_WEBHOOK_URL;
 
 // Blacklist configurations
 export const BLACKLISTED_BRANDS = [
